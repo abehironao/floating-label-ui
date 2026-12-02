@@ -9,13 +9,27 @@ const preview: Preview = {
     a11y: { test: 'error' },
     options: {
       storySort: {
-        order: ['はじめに', 'Floating', ['Overview', '*']],
+        // Text inputs -> selects -> groups. Not alphabetical.
+        order: [
+          'はじめに',
+          'Floating',
+          [
+            'Overview',
+            'FloatingInput',
+            'FloatingTextarea',
+            'FloatingSelect',
+            'FloatingCombobox',
+            'FloatingRadioGroup',
+            'FloatingCheckboxGroup',
+            '*',
+          ],
+        ],
       },
     },
   },
   decorators: [
     (Story) => (
-      <div className="max-w-sm">
+      <div className="max-w-lg">
         <Story />
       </div>
     ),
