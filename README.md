@@ -14,12 +14,14 @@ shadcn/ui（Radix UI ＋ Tailwind CSS）の上に作り、Storybook で動きと
 
 ## コンポーネント
 
-| コンポーネント     | 内容                                                         |
-| ------------------ | ------------------------------------------------------------ |
-| `FloatingInput`    | テキスト入力。単位などのサフィックス（例: `円`）を表示できる |
-| `FloatingTextarea` | 複数行のテキスト入力。文字に合わせて高さが伸びる             |
-| `FloatingSelect`   | 選択肢が少ないときのセレクトボックス                         |
-| `FloatingCombobox` | 検索できるセレクトボックス。同じ項目をもう一度選ぶと解除     |
+| コンポーネント          | 内容                                                         |
+| ----------------------- | ------------------------------------------------------------ |
+| `FloatingInput`         | テキスト入力。単位などのサフィックス（例: `円`）を表示できる |
+| `FloatingTextarea`      | 複数行のテキスト入力。文字に合わせて高さが伸びる             |
+| `FloatingSelect`        | 選択肢が少ないときのセレクトボックス                         |
+| `FloatingCombobox`      | 検索できるセレクトボックス。同じ項目をもう一度選ぶと解除     |
+| `FloatingRadioGroup`    | ラジオボタン。少ない選択肢から 1 つ選ぶ。横並び / 縦並び     |
+| `FloatingCheckboxGroup` | チェックボックス。複数選ぶ。値は選択肢の並び順になる         |
 
 すべて同じ props の形（`label` / `value` / `onValueChange` / `error` / `description` / `required` / `disabled`）です。
 
@@ -43,6 +45,8 @@ const [staff, setStaff] = useState<string>();
 ### 1. 共通の「枠」と、それぞれの入力部品を分けている
 
 ラベル・サフィックス・エラーメッセージ・id の関連付けは [FloatingField](src/components/floating/floating-field.tsx) にまとめています。
+チェックボックスとラジオボタンは、`<fieldset>` と `<legend>` を使う [FloatingGroupField](src/components/floating/floating-group-field.tsx) を枠にしています。
+選択肢はいつも見えているので、ラベルは最初から枠の上にあります。
 各コンポーネントは、shadcn/ui の部品（Input、Select、Popover ＋ Command など）を中に入れるだけです。
 
 ```mermaid
@@ -53,14 +57,19 @@ flowchart TB
         Textarea["FloatingTextarea"] --> Field
         Select["FloatingSelect"] --> Field
         Combobox["FloatingCombobox"] --> Field
+        Group["FloatingGroupField<br/>fieldset と legend"]
+        Radio["FloatingRadioGroup"] --> Group
+        Checkbox["FloatingCheckboxGroup"] --> Group
     end
     subgraph ui["src/components/ui（shadcn/ui が生成）"]
-        UI["Input / Textarea / Select / Popover / Command"]
+        UI["Input / Textarea / Select / Popover / Command<br/>RadioGroup / Checkbox"]
     end
     Input --> UI
     Textarea --> UI
     Select --> UI
     Combobox --> UI
+    Radio --> UI
+    Checkbox --> UI
 ```
 
 ### 2. アクセシビリティ
@@ -68,7 +77,8 @@ flowchart TB
 - ラベルは `<label for>` または `aria-labelledby` で入力部品と関連付けています。スクリーンリーダーでは「担当者、コンボボックス」のように読まれます
 - エラーメッセージは `aria-describedby` で関連付け、`aria-invalid` を付けます
 - 必須マークの `*` は `aria-hidden` にして、ラベル名に含めません
-- キーボードだけで操作できます（Tab で移動、Enter / 矢印キーで選択）
+- チェックボックスとラジオボタンは `<fieldset>` でまとめ、スクリーンリーダーでは「参加方法、グループ」のように読まれます
+- キーボードだけで操作できます（Tab で移動、Enter / Space / 矢印キーで選択）
 
 ### 3. すべてのストーリーがテストになっている
 
