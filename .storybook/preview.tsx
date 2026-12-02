@@ -21,6 +21,7 @@ const preview: Preview = {
             'FloatingCombobox',
             'FloatingRadioGroup',
             'FloatingCheckboxGroup',
+            'FloatingFileGroup',
             '*',
           ],
         ],

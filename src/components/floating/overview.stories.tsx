@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { attendanceOptions, interestOptions, prefectureOptions, staffOptions } from './fixtures';
 import { FloatingCheckboxGroup } from './floating-checkbox-group';
 import { FloatingCombobox } from './floating-combobox';
+import { FloatingFileGroup, type FloatingFileItem } from './floating-file-group';
 import { FloatingInput } from './floating-input';
 import { FloatingRadioGroup } from './floating-radio-group';
 import { FloatingSelect } from './floating-select';
@@ -23,6 +24,7 @@ const AllFields = () => {
   const [staff, setStaff] = useState<string>();
   const [attendance, setAttendance] = useState<string>();
   const [interests, setInterests] = useState<string[]>([]);
+  const [files, setFiles] = useState<FloatingFileItem[]>([]);
   const [note, setNote] = useState<string>();
 
   return (
@@ -60,6 +62,18 @@ const AllFields = () => {
         onValueChange={setInterests}
       />
       <FloatingTextarea label="備考" value={note} onValueChange={setNote} />
+      <FloatingFileGroup
+        label="添付ファイル"
+        files={files}
+        maxFiles={3}
+        onAdd={(added) =>
+          setFiles((current) => [
+            ...current,
+            ...added.map((file) => ({ id: crypto.randomUUID(), name: file.name, size: file.size })),
+          ])
+        }
+        onRemove={(removed) => setFiles((current) => current.filter((f) => f.id !== removed.id))}
+      />
     </div>
   );
 };
