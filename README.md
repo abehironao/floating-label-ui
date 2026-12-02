@@ -22,8 +22,7 @@ shadcn/ui（Radix UI ＋ Tailwind CSS）の上に作り、Storybook で動きと
 | `FloatingCombobox`      | 検索できるセレクトボックス。同じ項目をもう一度選ぶと解除                                               |
 | `FloatingRadioGroup`    | ラジオボタン。少ない選択肢から 1 つ選ぶ。横並び / 縦並び                                               |
 | `FloatingCheckboxGroup` | チェックボックス。複数選ぶ。値は選択肢の並び順になる                                                   |
-| `FloatingFileGroup`     | ファイルの一覧と追加（ボタン / ドラッグ＆ドロップ）、ダウンロード、削除。形式・サイズ・個数をチェック  |
-| `FloatingFileIcons`     | ファイルをアイコンで表示する 1 行のファイル欄。確認してダウンロード、PDF・画像のプレビュー、削除モード |
+| `FloatingFileGroup`     | ファイルをアイコンで表示する 1 行のファイル欄。確認してダウンロード、PDF・画像のプレビュー、削除モード |
 
 すべて同じ props の形（`label` / `value` / `onValueChange` / `error` / `description` / `required` / `disabled`）です。
 
@@ -62,11 +61,10 @@ flowchart TB
         Group["FloatingGroupField<br/>fieldset と legend"]
         Radio["FloatingRadioGroup"] --> Group
         Checkbox["FloatingCheckboxGroup"] --> Group
-        File["FloatingFileGroup"] --> Group
-        FileIcons["FloatingFileIcons"] --> Field
+        File["FloatingFileGroup"] --> Field
     end
     subgraph ui["src/components/ui（shadcn/ui が生成）"]
-        UI["Input / Textarea / Select / Popover / Command<br/>RadioGroup / Checkbox"]
+        UI["Input / Textarea / Select / Popover / Command<br/>RadioGroup / Checkbox / Tooltip / Dialog / AlertDialog"]
     end
     Input --> UI
     Textarea --> UI
@@ -94,19 +92,16 @@ flowchart TB
 アクセシビリティテストは、作っている途中で実際に問題を見つけました。
 ポップアップ（リストやダイアログ）に名前がなかったので、`aria-labelledby` でラベルと関連付けて直しています。
 
-### 4. ファイルのアップロードは親に任せる
+### 4. 1 行に収まるファイル欄
 
-`FloatingFileGroup` は、チェックを通ったファイルを `onAdd(files)` で渡すだけで、送信はしません。
-S3 や API など、送信先がどこでもそのまま使えます。
+`FloatingFileGroup` は、ほかの入力欄と **同じ高さの 1 行** に収まるファイル欄です。
+ファイルの種類はアイコンの形と色で表し、名前はツールチップで表示します。
 
-- ドラッグ＆ドロップではブラウザの `accept` チェックが効かないため、形式・サイズ・個数を部品の中でもチェックします
-- 追加できなかった理由は `aria-live` で読み上げます
-- ダウンロード・削除のボタンは「申込書.pdf を削除」のように、どのファイルの操作かが分かる名前にしています
-
-ファイル欄は 2 種類あります。
-
-- **FloatingFileGroup**: ファイル名とサイズを一覧で表示します。ドラッグ＆ドロップで複数まとめて追加できます
-- **FloatingFileIcons**: ほかの入力欄と **同じ高さの 1 行** に収まります。ファイルの種類はアイコンで表し、名前はツールチップで表示します。フォームの中で、ほかの項目と同じ列に並べられます
+- アイコンをクリックすると、確認してからダウンロードします。`previewAction` を渡すと、PDF と画像はプレビューを表示します
+- 削除モードにすると、アイコンが「削除」ボタンに変わります。削除も確認ダイアログを出します
+- アップロードは親に任せます。チェックを通ったファイルを `onUpload(file)` で渡すだけなので、S3 や API など送信先を選びません
+- 形式・サイズ・個数をチェックし、追加できなかった理由は `aria-live` で読み上げます
+- アイコンのボタンは「申込書.pdf をダウンロード」「申込書.pdf を削除」のように、どのファイルに何をするかが分かる名前にしています
 
 ### 5. ラッパーを薄く書ける設計
 

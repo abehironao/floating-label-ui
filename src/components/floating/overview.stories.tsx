@@ -66,13 +66,13 @@ const AllFields = () => {
         label="添付ファイル"
         files={files}
         maxFiles={3}
-        onAdd={(added) =>
+        onUpload={(file) =>
           setFiles((current) => [
             ...current,
-            ...added.map((file) => ({ id: crypto.randomUUID(), name: file.name, size: file.size })),
+            { id: crypto.randomUUID(), name: file.name, contentType: file.type },
           ])
         }
-        onRemove={(removed) => setFiles((current) => current.filter((f) => f.id !== removed.id))}
+        onDelete={(deleted) => setFiles((current) => current.filter((f) => f.id !== deleted.id))}
       />
     </div>
   );

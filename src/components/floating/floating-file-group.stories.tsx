@@ -1,34 +1,58 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useState } from 'react';
-import { expect, fn, userEvent } from 'storybook/test';
+import { expect, fn, screen, userEvent, waitFor, within } from 'storybook/test';
+import samplePdfUrl from './assets/sample.pdf?url';
+import sampleImageUrl from './assets/sample-image.svg?url';
 import {
   FloatingFileGroup,
-  type FloatingFileGroupProps,
   type FloatingFileItem,
+  type FloatingFileGroupProps,
 } from './floating-file-group';
 
 const sampleFiles: FloatingFileItem[] = [
-  { id: '1', name: '申込書.pdf', size: 120 * 1024 },
-  { id: '2', name: '会場写真.jpg', size: 2.4 * 1024 * 1024 },
+  { id: '1', name: '申込書.pdf', contentType: 'application/pdf' },
+  { id: '2', name: '会場写真.svg', contentType: 'image/svg+xml' },
+  {
+    id: '3',
+    name: '見積書.xlsx',
+    contentType: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+  },
+  {
+    id: '4',
+    name: '議事録.docx',
+    contentType: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+  },
+  {
+    id: '5',
+    name: '説明資料.pptx',
+    contentType: 'application/vnd.openxmlformats-officedocument.presentationml.presentation',
+  },
+  { id: '6', name: '参加者一覧.csv', contentType: 'text/csv' },
+  { id: '7', name: 'メモ.txt', contentType: 'text/plain' },
 ];
 
-/** Works like a real app: added files go to the list, removed files leave it. */
+/** Returns a URL for the preview. In a real app, this is a signed URL from the server. */
+const previewAction = (file: FloatingFileItem) => ({
+  url: file.contentType.startsWith('image/') ? sampleImageUrl : samplePdfUrl,
+});
+
+/** Works like a real app: uploaded files go to the list, deleted files leave it. */
 const ControlledFileGroup = (props: FloatingFileGroupProps) => {
   const [files, setFiles] = useState(props.files);
   return (
     <FloatingFileGroup
       {...props}
       files={files}
-      onAdd={(added) => {
+      onUpload={(file) => {
         setFiles((current) => [
           ...current,
-          ...added.map((file) => ({ id: crypto.randomUUID(), name: file.name, size: file.size })),
+          { id: crypto.randomUUID(), name: file.name, contentType: file.type },
         ]);
-        props.onAdd?.(added);
+        props.onUpload?.(file);
       }}
-      onRemove={(removed) => {
-        setFiles((current) => current.filter((file) => file.id !== removed.id));
-        props.onRemove?.(removed);
+      onDelete={(deleted) => {
+        setFiles((current) => current.filter((file) => file.id !== deleted.id));
+        props.onDelete?.(deleted);
       }}
     />
   );
@@ -40,9 +64,9 @@ const meta = {
   args: {
     label: '添付ファイル',
     files: [],
-    onAdd: fn(),
-    onRemove: fn(),
+    onUpload: fn(),
     onDownload: fn(),
+    onDelete: fn(),
   },
   render: (args) => <ControlledFileGroup {...args} />,
 } satisfies Meta<typeof FloatingFileGroup>;
@@ -52,23 +76,33 @@ type Story = StoryObj<typeof meta>;
 
 export const Empty: Story = {};
 
+/** The icon shows the file type. Hover or focus an icon to see the file name. */
 export const WithFiles: Story = {
   args: { files: sampleFiles },
 };
 
-/** Tell the user the rules with `description`. The same rules are checked when files are added. */
-export const WithRules: Story = {
-  args: {
-    accept: '.pdf,image/*',
-    maxSize: 5 * 1024 * 1024,
-    maxFiles: 3,
-    files: sampleFiles,
-    description: 'PDF または画像、1 ファイル 5 MB まで',
-  },
+/** PDF and image files open a preview. Other files open the download dialog. */
+export const WithPreview: Story = {
+  args: { files: sampleFiles, previewAction },
 };
 
 export const Full: Story = {
-  args: { maxFiles: 2, files: sampleFiles },
+  args: { files: sampleFiles.slice(0, 2), maxFiles: 2 },
+};
+
+/** Files that cannot be opened or deleted */
+export const WithLockedFiles: Story = {
+  args: {
+    files: [
+      { ...sampleFiles[0]!, deletable: false },
+      { ...sampleFiles[2]!, disabled: true },
+      sampleFiles[3]!,
+    ],
+  },
+};
+
+export const ReadOnly: Story = {
+  args: { files: sampleFiles.slice(0, 3), readOnly: true },
 };
 
 export const WithError: Story = {
@@ -76,153 +110,127 @@ export const WithError: Story = {
 };
 
 export const Disabled: Story = {
-  args: { files: sampleFiles, disabled: true },
+  args: { files: sampleFiles.slice(0, 3), disabled: true },
 };
 
-export const LongFileName: Story = {
-  args: {
-    files: [
-      {
-        id: '1',
-        name: '2026年度_イベント申込書_最終版_修正済み_本当の最終版_コピー.pdf',
-        size: 340 * 1024,
-      },
-    ],
-  },
-};
+const dialog = () => within(screen.getByRole('alertdialog'));
 
-const pdf = (name: string, bytes = 1024) =>
-  new File([new Uint8Array(bytes)], name, { type: 'application/pdf' });
-
-/** Drop files like a person drags them from the desktop. */
-const dropFiles = (target: HTMLElement, files: File[]) => {
-  const dataTransfer = new DataTransfer();
-  files.forEach((file) => dataTransfer.items.add(file));
-  // Real browser events, so the files reach the component as they do from the desktop
-  for (const type of ['dragenter', 'dragover', 'drop']) {
-    target.dispatchEvent(new DragEvent(type, { bubbles: true, cancelable: true, dataTransfer }));
-  }
-};
-
-export const AddWithButton: Story = {
-  name: '🧪 テスト: ボタンで追加する',
-  // Test scenario: hidden on the Docs page.
-  // Open it in the sidebar: the Interactions panel shows each step.
-  tags: ['!autodocs'],
-  play: async ({ args, canvas, canvasElement, step }) => {
-    await step('1. 「ファイルを追加」ボタンから 2 つ選ぶ', async () => {
-      await expect(canvas.getByRole('button', { name: /ファイルを追加/ })).toBeEnabled();
-      // The file dialog cannot be opened in a test, so we set the files on the hidden input.
-      const input = canvasElement.querySelector<HTMLInputElement>('input[type="file"]')!;
-      await userEvent.upload(input, [pdf('申込書.pdf'), pdf('見積書.pdf')]);
-    });
-
-    await step('2. 一覧に 2 つ表示される', async () => {
-      await expect(args.onAdd).toHaveBeenCalledTimes(1);
-      const list = canvas.getByRole('list', { name: '添付ファイルの一覧' });
-      await expect(list).toHaveTextContent('申込書.pdf');
-      await expect(list).toHaveTextContent('見積書.pdf');
-    });
-  },
-};
-
-export const AddWithDragAndDrop: Story = {
-  name: '🧪 テスト: ドラッグ＆ドロップで追加する',
-  // Test scenario: hidden on the Docs page.
-  // Open it in the sidebar: the Interactions panel shows each step.
-  tags: ['!autodocs'],
-  play: async ({ args, canvas, step }) => {
-    await step('1. ファイルをドロップする', async () => {
-      dropFiles(canvas.getByRole('button', { name: /ファイルを追加/ }), [pdf('申込書.pdf')]);
-    });
-
-    await step('2. 一覧に表示される', async () => {
-      await expect(args.onAdd).toHaveBeenCalledWith([
-        expect.objectContaining({ name: '申込書.pdf' }),
-      ]);
-      await expect(canvas.getByText('申込書.pdf')).toBeVisible();
-    });
-  },
-};
-
-export const DownloadAndRemove: Story = {
-  name: '🧪 テスト: ダウンロードと削除',
+export const DownloadWithConfirm: Story = {
+  name: '🧪 テスト: 確認してダウンロード',
   // Test scenario: hidden on the Docs page.
   // Open it in the sidebar: the Interactions panel shows each step.
   tags: ['!autodocs'],
   args: { files: sampleFiles },
   play: async ({ args, canvas, step }) => {
-    await step('1. 「申込書.pdf をダウンロード」ボタンを押す', async () => {
-      await userEvent.click(canvas.getByRole('button', { name: '申込書.pdf をダウンロード' }));
-      await expect(args.onDownload).toHaveBeenCalledWith(sampleFiles[0]);
+    await step('1. 「見積書.xlsx」のアイコンをクリックすると、確認ダイアログが開く', async () => {
+      await userEvent.click(canvas.getByRole('button', { name: '見積書.xlsx をダウンロード' }));
+      await expect(await screen.findByRole('alertdialog')).toHaveAccessibleName(
+        '見積書.xlsx をダウンロードします',
+      );
     });
 
-    await step('2. 「会場写真.jpg を削除」ボタンを押すと、一覧から消える', async () => {
-      await userEvent.click(canvas.getByRole('button', { name: '会場写真.jpg を削除' }));
-      await expect(args.onRemove).toHaveBeenCalledWith(sampleFiles[1]);
-      await expect(canvas.queryByText('会場写真.jpg')).not.toBeInTheDocument();
-    });
-  },
-};
-
-export const RejectInvalidFiles: Story = {
-  name: '🧪 テスト: 形式とサイズのチェック',
-  // Test scenario: hidden on the Docs page.
-  // Open it in the sidebar: the Interactions panel shows each step.
-  tags: ['!autodocs'],
-  args: { accept: '.pdf', maxSize: 1024 * 1024, description: 'PDF、1 MB まで' },
-  play: async ({ args, canvas, step }) => {
-    const dropZone = canvas.getByRole('button', { name: /ファイルを追加/ });
-
-    await step(
-      '1. PDF 以外と 1 MB を超える PDF と、正しい PDF をまとめてドロップする',
-      async () => {
-        dropFiles(dropZone, [
-          new File(['x'], 'setup.exe', { type: 'application/octet-stream' }),
-          pdf('大きい資料.pdf', 2 * 1024 * 1024),
-          pdf('申込書.pdf'),
-        ]);
-      },
-    );
-
-    await step('2. 正しい PDF だけが追加される', async () => {
-      await expect(args.onAdd).toHaveBeenCalledWith([
-        expect.objectContaining({ name: '申込書.pdf' }),
-      ]);
-      await expect(canvas.getByText('申込書.pdf')).toBeVisible();
-    });
-
-    await step('3. 追加できなかった理由が、エラーとして読み上げられる', async () => {
-      const group = canvas.getByRole('group', { name: '添付ファイル' });
-      await expect(group).toHaveAccessibleDescription(/setup\.exe は対応していない形式です/);
-      await expect(group).toHaveAccessibleDescription(/大きい資料\.pdf は 1\.0 MB を超えています/);
+    await step('2. 「ダウンロード」を押すと、onDownload が呼ばれる', async () => {
+      await userEvent.click(dialog().getByRole('button', { name: 'ダウンロード' }));
+      await expect(args.onDownload).toHaveBeenCalledWith(sampleFiles[2]);
+      await waitFor(() => expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument());
     });
   },
 };
 
-export const MaxFiles: Story = {
-  name: '🧪 テスト: ファイル数の上限',
+export const Preview: Story = {
+  name: '🧪 テスト: プレビュー',
   // Test scenario: hidden on the Docs page.
   // Open it in the sidebar: the Interactions panel shows each step.
   tags: ['!autodocs'],
-  args: { maxFiles: 2 },
+  args: { files: sampleFiles, previewAction },
   play: async ({ args, canvas, step }) => {
-    const dropZone = canvas.getByRole('button', { name: /ファイルを追加/ });
-
-    await step('1. 上限 2 個のところに 3 つドロップする', async () => {
-      dropFiles(dropZone, [pdf('1.pdf'), pdf('2.pdf'), pdf('3.pdf')]);
+    await step('1. 「会場写真.svg」のアイコンをクリックすると、プレビューが開く', async () => {
+      await userEvent.click(canvas.getByRole('button', { name: '会場写真.svg をプレビュー' }));
+      const preview = await screen.findByRole('dialog', { name: '会場写真.svg' });
+      const image = await within(preview).findByRole('img', { name: '会場写真.svg' });
+      // Wait for the open animation
+      await waitFor(() => expect(image).toBeVisible());
     });
 
-    await step('2. 2 つだけ追加され、残りはエラーになる', async () => {
-      await expect(args.onAdd).toHaveBeenCalledWith([
-        expect.objectContaining({ name: '1.pdf' }),
-        expect.objectContaining({ name: '2.pdf' }),
-      ]);
-      await expect(canvas.getByText(/3\.pdf は追加できませんでした/)).toBeVisible();
+    await step('2. プレビューの中からダウンロードできる', async () => {
+      await userEvent.click(screen.getByRole('button', { name: 'ダウンロード' }));
+      await expect(args.onDownload).toHaveBeenCalledWith(sampleFiles[1]);
     });
 
-    await step('3. 上限に達したので、追加ボタンが押せなくなる', async () => {
-      await expect(canvas.getByRole('button', { name: /上限に達しました/ })).toBeDisabled();
+    await step('3. Esc キーで閉じる', async () => {
+      await userEvent.keyboard('{Escape}');
+      await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+    });
+  },
+};
+
+export const DeleteMode: Story = {
+  name: '🧪 テスト: 削除モード',
+  // Test scenario: hidden on the Docs page.
+  // Open it in the sidebar: the Interactions panel shows each step.
+  tags: ['!autodocs'],
+  args: { files: [{ ...sampleFiles[0]!, deletable: false }, sampleFiles[2]!] },
+  play: async ({ args, canvas, step }) => {
+    const deleteMode = canvas.getByRole('button', { name: '削除モード' });
+
+    await step('1. 削除モードにすると、アイコンが「削除」ボタンになる', async () => {
+      await userEvent.click(deleteMode);
+      await expect(deleteMode).toHaveAttribute('aria-pressed', 'true');
+      await expect(canvas.getByRole('button', { name: '見積書.xlsx を削除' })).toBeEnabled();
+    });
+
+    await step('2. 削除できないファイルは押せない。追加ボタンも押せない', async () => {
+      await expect(canvas.getByRole('button', { name: /申込書\.pdf/ })).toBeDisabled();
+      await expect(canvas.getByRole('button', { name: 'ファイルを追加' })).toBeDisabled();
+    });
+
+    await step('3. 確認ダイアログで「キャンセル」を押すと、削除されない', async () => {
+      await userEvent.click(canvas.getByRole('button', { name: '見積書.xlsx を削除' }));
+      await userEvent.click(dialog().getByRole('button', { name: 'キャンセル' }));
+      await expect(args.onDelete).not.toHaveBeenCalled();
+    });
+
+    await step('4. もう一度押して「削除」を選ぶと、一覧から消える', async () => {
+      await waitFor(() => expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument());
+      await userEvent.click(canvas.getByRole('button', { name: '見積書.xlsx を削除' }));
+      await userEvent.click(dialog().getByRole('button', { name: '削除' }));
+      await expect(args.onDelete).toHaveBeenCalledWith(sampleFiles[2]);
+      await waitFor(() =>
+        expect(canvas.queryByRole('button', { name: /見積書\.xlsx/ })).not.toBeInTheDocument(),
+      );
+    });
+
+    await step('5. 削除できるファイルがなくなると、削除モードは終わる', async () => {
+      // While the dialog is closing, the rest of the page is hidden from screen readers
+      await waitFor(() => expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument());
+      await expect(canvas.queryByRole('button', { name: '削除モード' })).not.toBeInTheDocument();
+      await expect(canvas.getByRole('button', { name: '申込書.pdf をダウンロード' })).toBeEnabled();
+    });
+  },
+};
+
+export const Upload: Story = {
+  name: '🧪 テスト: アップロードと上限',
+  // Test scenario: hidden on the Docs page.
+  // Open it in the sidebar: the Interactions panel shows each step.
+  tags: ['!autodocs'],
+  args: { files: [sampleFiles[0]!], maxFiles: 2, accept: '.pdf' },
+  play: async ({ args, canvas, canvasElement, step }) => {
+    // The file dialog cannot be opened in a test, so we set the file on the hidden input.
+    const input = canvasElement.querySelector<HTMLInputElement>('input[type="file"]')!;
+
+    await step('1. PDF を 1 つアップロードすると、アイコンが増える', async () => {
+      await userEvent.upload(input, new File(['x'], '見積書.pdf', { type: 'application/pdf' }));
+      await expect(args.onUpload).toHaveBeenCalledWith(
+        expect.objectContaining({ name: '見積書.pdf' }),
+      );
+      await expect(canvas.getByRole('button', { name: '見積書.pdf をダウンロード' })).toBeVisible();
+    });
+
+    await step('2. 上限の 2 個に達すると、追加ボタンが押せなくなる', async () => {
+      await expect(
+        canvas.getByRole('button', { name: 'ファイルを追加（2 個まで）' }),
+      ).toBeDisabled();
     });
   },
 };

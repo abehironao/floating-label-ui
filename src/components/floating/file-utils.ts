@@ -13,7 +13,7 @@ export const formatFileSize = (bytes: number): string => {
 
 /**
  * Checks a file against the `accept` attribute format, e.g. ".pdf,image/*".
- * The browser checks `accept` only in the file dialog, not for drag and drop, so we check it here too.
+ * The file dialog lets the user choose "All files", so we check it here too.
  */
 export const matchesAccept = (file: File, accept?: string): boolean => {
   if (!accept) return true;
@@ -34,12 +34,10 @@ export const matchesAccept = (file: File, accept?: string): boolean => {
 type ValidateOptions = {
   accept?: string;
   maxSize?: number;
-  /** How many more files can be added. `undefined` means no limit. */
-  remaining?: number;
 };
 
 /** Splits the files into the ones we can add and the error messages for the others. */
-export const validateFiles = (files: File[], { accept, maxSize, remaining }: ValidateOptions) => {
+export const validateFiles = (files: File[], { accept, maxSize }: ValidateOptions) => {
   const accepted: File[] = [];
   const errors: string[] = [];
 
@@ -51,13 +49,6 @@ export const validateFiles = (files: File[], { accept, maxSize, remaining }: Val
     } else {
       accepted.push(file);
     }
-  }
-
-  if (remaining !== undefined && accepted.length > remaining) {
-    const skipped = accepted.splice(remaining);
-    errors.push(
-      `上限を超えたため、${skipped.map((file) => file.name).join('、')} は追加できませんでした`,
-    );
   }
 
   return { accepted, errors };

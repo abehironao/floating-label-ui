@@ -22,7 +22,6 @@ const preview: Preview = {
             'FloatingRadioGroup',
             'FloatingCheckboxGroup',
             'FloatingFileGroup',
-            'FloatingFileIcons',
             '*',
           ],
         ],
