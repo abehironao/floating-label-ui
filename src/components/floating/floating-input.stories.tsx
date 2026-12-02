@@ -70,18 +70,29 @@ export const LongLabel: Story = {
 
 /** The label moves up when you type, and stays up while there is a value. */
 export const Typing: Story = {
-  play: async ({ args, canvas }) => {
+  name: '🧪 テスト: ラベルが動く',
+  // Test scenario: hidden on the Docs page.
+  // Open it in the sidebar: the Interactions panel shows each step.
+  tags: ['!autodocs'],
+  play: async ({ args, canvas, step }) => {
     const input = canvas.getByLabelText('氏名');
     const frame = input.closest('[data-floated]');
-    await expect(frame).toHaveAttribute('data-floated', 'false');
 
-    await userEvent.type(input, '山田');
+    await step('1. 空のときは、ラベルが入力欄の中にある', async () => {
+      await expect(frame).toHaveAttribute('data-floated', 'false');
+    });
 
-    await expect(input).toHaveValue('山田');
-    await expect(args.onValueChange).toHaveBeenLastCalledWith('山田');
-    await expect(frame).toHaveAttribute('data-floated', 'true');
+    await step('2. 「山田」と入力すると、値が入り、ラベルが枠の上に移動する', async () => {
+      await userEvent.type(input, '山田');
+      await expect(input).toHaveValue('山田');
+      await expect(args.onValueChange).toHaveBeenLastCalledWith('山田');
+      await expect(frame).toHaveAttribute('data-floated', 'true');
+    });
 
-    await userEvent.clear(input);
-    await expect(frame).toHaveAttribute('data-floated', 'false');
+    await step('3. 全部消すと、ラベルが入力欄の中に戻る', async () => {
+      await userEvent.clear(input);
+      await userEvent.tab();
+      await expect(frame).toHaveAttribute('data-floated', 'false');
+    });
   },
 };

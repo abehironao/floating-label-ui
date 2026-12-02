@@ -39,39 +39,66 @@ export const Selected: Story = {
 };
 
 export const WithError: Story = {
-  args: { required: true, error: '都道府県を選択してください' },
+  args: { error: '都道府県を選択してください' },
 };
 
 export const Disabled: Story = {
   args: { value: 'tokyo', disabled: true },
 };
 
+/** Open the list with a click and select an option. */
 export const SelectWithMouse: Story = {
-  play: async ({ args, canvas }) => {
+  name: '🧪 テスト: マウスで選ぶ',
+  // Test scenario: hidden on the Docs page.
+  // Open it in the sidebar: the Interactions panel shows each step.
+  tags: ['!autodocs'],
+  play: async ({ args, canvas, step }) => {
     const trigger = canvas.getByRole('combobox', { name: '都道府県' });
 
-    await userEvent.click(trigger);
-    // The list is rendered in a portal, outside the story canvas
-    await userEvent.click(await screen.findByRole('option', { name: '大阪府' }));
+    await step('1. クリックしてリストを開く', async () => {
+      await userEvent.click(trigger);
+    });
 
-    await waitForListToClose();
-    await expect(args.onValueChange).toHaveBeenCalledWith('osaka');
-    await expect(trigger).toHaveTextContent('大阪府');
+    await step('2. 「大阪府」をクリックする', async () => {
+      // The list is rendered in a portal, outside the story canvas
+      await userEvent.click(await screen.findByRole('option', { name: '大阪府' }));
+      await waitForListToClose();
+    });
+
+    await step('3. 「大阪府」が選ばれている', async () => {
+      await expect(args.onValueChange).toHaveBeenCalledWith('osaka');
+      await expect(trigger).toHaveTextContent('大阪府');
+    });
   },
 };
 
+/** Tab to the field, open it with Enter, and select with the arrow keys. */
 export const SelectWithKeyboard: Story = {
-  play: async ({ args, canvas }) => {
+  name: '🧪 テスト: キーボードで選ぶ',
+  // Test scenario: hidden on the Docs page.
+  // Open it in the sidebar: the Interactions panel shows each step.
+  tags: ['!autodocs'],
+  play: async ({ args, canvas, step }) => {
     const trigger = canvas.getByRole('combobox', { name: '都道府県' });
 
-    await userEvent.tab();
-    await expect(trigger).toHaveFocus();
-    await userEvent.keyboard('{Enter}');
-    await screen.findByRole('listbox');
-    await userEvent.keyboard('{ArrowDown}{Enter}');
+    await step('1. Tab キーでフォーカスを移動する', async () => {
+      await userEvent.tab();
+      await expect(trigger).toHaveFocus();
+    });
 
-    await waitForListToClose();
-    await expect(args.onValueChange).toHaveBeenCalledWith('tokyo');
-    await expect(trigger).toHaveTextContent('東京都');
+    await step('2. Enter キーでリストを開く', async () => {
+      await userEvent.keyboard('{Enter}');
+      await screen.findByRole('listbox');
+    });
+
+    await step('3. ↓ キーで 1 つ下に移動し、Enter キーで選ぶ', async () => {
+      await userEvent.keyboard('{ArrowDown}{Enter}');
+      await waitForListToClose();
+    });
+
+    await step('4. 「東京都」が選ばれている', async () => {
+      await expect(args.onValueChange).toHaveBeenCalledWith('tokyo');
+      await expect(trigger).toHaveTextContent('東京都');
+    });
   },
 };

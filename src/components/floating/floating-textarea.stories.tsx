@@ -38,20 +38,29 @@ export const LongText: Story = {
 };
 
 export const WithError: Story = {
-  args: { value: 'あ', error: '10 文字以上で入力してください', required: true },
+  args: { value: 'あ', error: '10 文字以上で入力してください' },
 };
 
 export const Disabled: Story = {
   args: { value: '編集できません', disabled: true },
 };
 
+/** Line breaks are kept in the value. */
 export const Typing: Story = {
-  play: async ({ args, canvas }) => {
+  name: '🧪 テスト: 改行して入力する',
+  // Test scenario: hidden on the Docs page.
+  // Open it in the sidebar: the Interactions panel shows each step.
+  tags: ['!autodocs'],
+  play: async ({ args, canvas, step }) => {
     const textarea = canvas.getByLabelText('備考');
 
-    await userEvent.type(textarea, '1 行目{enter}2 行目');
+    await step('1. Enter で改行しながら 2 行入力する', async () => {
+      await userEvent.type(textarea, '1 行目{enter}2 行目');
+    });
 
-    await expect(textarea).toHaveValue('1 行目\n2 行目');
-    await expect(args.onValueChange).toHaveBeenLastCalledWith('1 行目\n2 行目');
+    await step('2. 改行がそのまま値に入っている', async () => {
+      await expect(textarea).toHaveValue('1 行目\n2 行目');
+      await expect(args.onValueChange).toHaveBeenLastCalledWith('1 行目\n2 行目');
+    });
   },
 };
