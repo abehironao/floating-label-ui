@@ -1,0 +1,54 @@
+import type { Meta, StoryObj } from '@storybook/react-vite';
+import { useState } from 'react';
+import { prefectureOptions, staffOptions } from './fixtures';
+import { FloatingCombobox } from './floating-combobox';
+import { FloatingInput } from './floating-input';
+import { FloatingSelect } from './floating-select';
+import { FloatingTextarea } from './floating-textarea';
+
+const meta = {
+  title: 'Floating/Overview',
+  parameters: { layout: 'padded' },
+} satisfies Meta;
+
+export default meta;
+type Story = StoryObj<typeof meta>;
+
+const AllFields = () => {
+  const [name, setName] = useState<string>();
+  const [amount, setAmount] = useState<string>();
+  const [prefecture, setPrefecture] = useState<string>();
+  const [staff, setStaff] = useState<string>();
+  const [note, setNote] = useState<string>();
+
+  return (
+    <div className="grid gap-5">
+      <FloatingInput label="氏名" required value={name} onValueChange={setName} />
+      <FloatingInput
+        label="金額"
+        suffix="円"
+        inputMode="numeric"
+        value={amount}
+        onValueChange={setAmount}
+      />
+      <FloatingSelect
+        label="都道府県"
+        options={prefectureOptions}
+        value={prefecture}
+        onValueChange={setPrefecture}
+      />
+      <FloatingCombobox
+        label="担当者"
+        options={staffOptions}
+        value={staff}
+        onValueChange={setStaff}
+      />
+      <FloatingTextarea label="備考" value={note} onValueChange={setNote} />
+    </div>
+  );
+};
+
+/** All components together. The same height and the same label motion. */
+export const AllComponents: Story = {
+  render: () => <AllFields />,
+};
