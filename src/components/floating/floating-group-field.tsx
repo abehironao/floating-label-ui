@@ -46,7 +46,8 @@ export const FloatingGroupField = ({
         <legend
           id={ids.labelId}
           className={cn(
-            '-ml-1 max-w-[calc(100%-1rem)] truncate px-1 text-xs text-muted-foreground transition-colors',
+            // bg-background hides the error ring behind the label, like the other fields
+            '-ml-1 max-w-[calc(100%-1rem)] truncate bg-background px-1 text-xs text-muted-foreground transition-colors',
             'group-focus-within:text-foreground group-data-[invalid=true]:text-destructive',
           )}
         >
