@@ -193,10 +193,6 @@ type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {};
 
-export const ValidateOnChange: Story = {
-  args: { mode: 'onChange' },
-};
-
 type Canvas = ReturnType<typeof within>;
 
 /** Fills every field with a valid value */
