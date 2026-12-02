@@ -41,6 +41,24 @@ const [staff, setStaff] = useState<string>();
 />;
 ```
 
+### Form 用のラッパー（react-hook-form ＋ Zod）
+
+`FormFloating*` は、react-hook-form とつないだ版です。
+エラーは Zod のスキーマから出て、値を直すとその場で消えます。
+
+```tsx
+const schema = z.object({
+  staff: z.string().min(1, '担当者を選択してください'),
+});
+
+const { control, handleSubmit } = useForm({
+  resolver: zodResolver(schema),
+  mode: 'onTouched', // 項目から離れたらチェック。その後は入力のたびにチェック
+});
+
+<FormFloatingCombobox control={control} name="staff" label="担当者" options={staffOptions} />;
+```
+
 ## このリポジトリの見どころ
 
 ### 1. 共通の「枠」と、それぞれの入力部品を分けている
@@ -106,7 +124,14 @@ flowchart TB
 ### 5. ラッパーを薄く書ける設計
 
 各コンポーネントは `value` と `onValueChange` だけで動き、フォームライブラリなどに依存しません。
-そのため、react-hook-form や TanStack Table とつなぐときも、数行のラッパーで済みます（今後追加予定）。
+そのため、react-hook-form とつなぐ [Form 用のラッパー](src/components/form/form-floating-input.tsx) は、`useController` の値を渡すだけの数行で済んでいます。
+
+- **型で守る**: `name` には、部品に合う型の項目しか指定できません（例: チェックボックスには `string[]` の項目だけ）。書き間違いも型エラーになります
+- **「離れた」の判定**: Select やダイアログを開くとフォーカスはポップアップに移りますが、それは「項目から離れた」ことにしません。開いただけでエラーが出ることはありません
+- **エラーの項目へ移動**: 送信してエラーがあると、最初のエラーの項目にフォーカスが移ります。ラジオやチェックボックスなどのグループは `ref.focus()` で最初の選択肢に移ります
+- **サーバーのエラー**: 「登録済みのメールアドレス」のようなサーバーのエラーも、`setError` で同じように表示できます
+
+Storybook の **Form/ApplicationForm** で、エラーが出るタイミング（`mode`）を切り替えて試せます。
 
 ## 技術スタック
 
@@ -114,6 +139,7 @@ flowchart TB
 | -------- | ---------------------------------------------------------------- |
 | 言語     | TypeScript                                                       |
 | UI       | React 19、shadcn/ui（Radix UI）、Tailwind CSS v4、cmdk           |
+| フォーム | react-hook-form、Zod                                             |
 | カタログ | Storybook 10（autodocs、a11y addon）                             |
 | テスト   | Vitest（browser mode ＋ Playwright）、Storybook interaction test |
 | 品質     | ESLint（typescript-eslint）、Prettier、GitHub Actions            |
@@ -154,6 +180,7 @@ src/
 │   │   ├── floating-field.tsx    # 共通の枠
 │   │   ├── floating-*.tsx
 │   │   └── *.stories.tsx         # ストーリー ＝ テスト
+│   ├── form/               # react-hook-form とつなぐラッパー
 │   └── ui/                 # shadcn/ui の CLI で生成したコンポーネント
 ├── lib/utils.ts
 └── styles/globals.css      # Tailwind CSS とテーマ
@@ -165,7 +192,6 @@ src/
 
 ## 今後やりたいこと
 
-- react-hook-form ＋ Zod とつなぐ Form 用のラッパー
 - TanStack Table の列フィルターとつなぐ Filter 用のラッパー
 - Calendar（日付）、複数選択などのコンポーネント
 
