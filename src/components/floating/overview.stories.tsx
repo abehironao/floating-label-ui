@@ -23,7 +23,7 @@ const AllFields = () => {
 
   return (
     <div className="grid gap-5">
-      <FloatingInput label="氏名" required value={name} onValueChange={setName} />
+      <FloatingInput label="氏名" value={name} onValueChange={setName} />
       <FloatingInput
         label="金額"
         suffix="円"
