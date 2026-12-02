@@ -59,6 +59,26 @@ const { control, handleSubmit } = useForm({
 <FormFloatingCombobox control={control} name="staff" label="担当者" options={staffOptions} />;
 ```
 
+### Filter 用のラッパー（TanStack Table v9）
+
+`FilterFloating*` は、TanStack Table の列フィルターとつないだ版です。
+ほかの入力欄と同じ 1 行の高さなので、表の上にたくさん並べられます。
+
+```tsx
+const features = tableFeatures({
+  columnFilteringFeature,
+  filteredRowModel: createFilteredRowModel(),
+  filterFns: floatingFilterFns, // includesString / equalsString / arrHas
+});
+
+<FilterFloatingInput table={table} columnId="name" label="氏名" />
+<FilterFloatingCheckboxGroup table={table} columnId="status" label="状態" options={statusOptions} />
+```
+
+- `columnId` は行の型から決まるので、実在しない列の名前は型エラーになります
+- 空にしたとき（空文字、チェックなし、「すべて」）は、フィルターを外します
+- 各フィルターは `Subscribe` で **自分の列の値だけ** を見ているので、ほかの列が変わっても再描画されません
+
 ## このリポジトリの見どころ
 
 ### 1. 共通の「枠」と、それぞれの入力部品を分けている
@@ -133,6 +153,9 @@ flowchart TB
 
 Storybook の **Form/ApplicationForm** で、エラーが出るタイミング（`mode`）を切り替えて試せます。
 
+TanStack Table とつなぐ [Filter 用のラッパー](src/components/filter/filter-floating-input.tsx) も同じ考え方で、列のフィルター値を渡すだけです。
+Storybook の **Filter/ReservationTable** で、架空の予約一覧を絞り込めます。
+
 ## 技術スタック
 
 | 分類     | 使用技術                                                         |
@@ -140,6 +163,7 @@ Storybook の **Form/ApplicationForm** で、エラーが出るタイミング�
 | 言語     | TypeScript                                                       |
 | UI       | React 19、shadcn/ui（Radix UI）、Tailwind CSS v4、cmdk           |
 | フォーム | react-hook-form、Zod                                             |
+| 表       | TanStack Table v9                                                |
 | カタログ | Storybook 10（autodocs、a11y addon）                             |
 | テスト   | Vitest（browser mode ＋ Playwright）、Storybook interaction test |
 | 品質     | ESLint（typescript-eslint）、Prettier、GitHub Actions            |
@@ -181,6 +205,7 @@ src/
 │   │   ├── floating-*.tsx
 │   │   └── *.stories.tsx         # ストーリー ＝ テスト
 │   ├── form/               # react-hook-form とつなぐラッパー
+│   ├── filter/             # TanStack Table の列フィルターとつなぐラッパー
 │   └── ui/                 # shadcn/ui の CLI で生成したコンポーネント
 ├── lib/utils.ts
 └── styles/globals.css      # Tailwind CSS とテーマ
@@ -192,7 +217,7 @@ src/
 
 ## 今後やりたいこと
 
-- TanStack Table の列フィルターとつなぐ Filter 用のラッパー
+- サーバー側での絞り込み（`manualFiltering`）や、フィルターを URL に残す例
 - Calendar（日付）、複数選択などのコンポーネント
 
 ## License

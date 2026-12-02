@@ -16,13 +16,15 @@ shadcn/ui（Radix UI ＋ Tailwind CSS）の上に作っています。
 
 - **① [Overview](?path=/story/floating-overview--all-components)** — 全部のコンポーネントを並べた画面です。実際に入力して、ラベルの動きを試してください
 - **② [Form / ApplicationForm](?path=/story/form-applicationform--default)** — react-hook-form ＋ Zod とつないだ申込フォームです。入力するとその場でチェックされ、エラーが出たり消えたりします
-- **③ 各コンポーネントの Docs** — 説明と、見た目の種類（空、入力あり、エラー、無効）の一覧です
-- **④ 🧪 テスト** — 自動で操作して、正しく動くかを確認するストーリーです
+- **③ [Filter / ReservationTable](?path=/story/filter-reservationtable--default)** — TanStack Table とつないだ予約一覧です。表の上のフィルターで絞り込めます
+- **④ 各コンポーネントの Docs** — 説明と、見た目の種類（空、入力あり、エラー、無効）の一覧です
+- **⑤ 🧪 テスト** — 自動で操作して、正しく動くかを確認するストーリーです
 
 ## サイドバーの構成
 
 - **Floating** — 単体のコンポーネントです。`value` と `error` を受け取って表示するだけで、エラーを出す・消すは親が決めます
 - **Form** — 単体のコンポーネントを react-hook-form とつないだものです。エラーは Zod のスキーマから出ます
+- **Filter** — 単体のコンポーネントを TanStack Table の列フィルターとつないだものです
 
 申込フォームでは、Controls タブの `mode` で **エラーが出るタイミング** を切り替えられます。
 
