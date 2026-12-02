@@ -27,6 +27,13 @@ type FloatingFieldProps = Omit<FloatingCommonProps, 'className'> & {
    * when the popup closes, so the label would go down and up again after clearing.
    */
   floatOnFocus?: boolean;
+  /**
+   * The control is a group of buttons, not one input.
+   * The label is then a plain text that the group points to with aria-labelledby.
+   */
+  labelForGroup?: boolean;
+  /** Read the message aloud when it changes (for messages that appear after an action). */
+  liveMessage?: boolean;
   className?: string;
   children: ReactNode;
 };
@@ -84,9 +91,13 @@ export const FloatingField = ({
   disabled,
   multiline,
   floatOnFocus = true,
+  labelForGroup = false,
+  liveMessage,
   className,
   children,
 }: FloatingFieldProps) => {
+  const LabelTag = labelForGroup ? 'span' : 'label';
+
   return (
     <div data-slot="floating-field" className={cn('grid w-full gap-1', className)}>
       <div
@@ -96,9 +107,9 @@ export const FloatingField = ({
         data-disabled={disabled}
       >
         {children}
-        <label
+        <LabelTag
           id={ids.labelId}
-          htmlFor={ids.controlId}
+          htmlFor={labelForGroup ? undefined : ids.controlId}
           className={cn(
             // Clicks pass through the label to the control under it.
             'pointer-events-none absolute left-2 max-w-[calc(100%-2.5rem)] truncate bg-background px-1 text-sm text-muted-foreground transition-all duration-150',
@@ -113,7 +124,7 @@ export const FloatingField = ({
         >
           {label}
           {required && <RequiredMark />}
-        </label>
+        </LabelTag>
         {suffix && (
           <span
             aria-hidden
@@ -123,7 +134,7 @@ export const FloatingField = ({
           </span>
         )}
       </div>
-      <FieldMessage id={ids.messageId} error={error} description={description} />
+      <FieldMessage id={ids.messageId} error={error} description={description} live={liveMessage} />
     </div>
   );
 };
