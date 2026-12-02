@@ -14,15 +14,16 @@ shadcn/ui（Radix UI ＋ Tailwind CSS）の上に作り、Storybook で動きと
 
 ## コンポーネント
 
-| コンポーネント          | 内容                                                                                                  |
-| ----------------------- | ----------------------------------------------------------------------------------------------------- |
-| `FloatingInput`         | テキスト入力。単位などのサフィックス（例: `円`）を表示できる                                          |
-| `FloatingTextarea`      | 複数行のテキスト入力。文字に合わせて高さが伸びる                                                      |
-| `FloatingSelect`        | 選択肢が少ないときのセレクトボックス                                                                  |
-| `FloatingCombobox`      | 検索できるセレクトボックス。同じ項目をもう一度選ぶと解除                                              |
-| `FloatingRadioGroup`    | ラジオボタン。少ない選択肢から 1 つ選ぶ。横並び / 縦並び                                              |
-| `FloatingCheckboxGroup` | チェックボックス。複数選ぶ。値は選択肢の並び順になる                                                  |
-| `FloatingFileGroup`     | ファイルの一覧と追加（ボタン / ドラッグ＆ドロップ）、ダウンロード、削除。形式・サイズ・個数をチェック |
+| コンポーネント          | 内容                                                                                                   |
+| ----------------------- | ------------------------------------------------------------------------------------------------------ |
+| `FloatingInput`         | テキスト入力。単位などのサフィックス（例: `円`）を表示できる                                           |
+| `FloatingTextarea`      | 複数行のテキスト入力。文字に合わせて高さが伸びる                                                       |
+| `FloatingSelect`        | 選択肢が少ないときのセレクトボックス                                                                   |
+| `FloatingCombobox`      | 検索できるセレクトボックス。同じ項目をもう一度選ぶと解除                                               |
+| `FloatingRadioGroup`    | ラジオボタン。少ない選択肢から 1 つ選ぶ。横並び / 縦並び                                               |
+| `FloatingCheckboxGroup` | チェックボックス。複数選ぶ。値は選択肢の並び順になる                                                   |
+| `FloatingFileGroup`     | ファイルの一覧と追加（ボタン / ドラッグ＆ドロップ）、ダウンロード、削除。形式・サイズ・個数をチェック  |
+| `FloatingFileIcons`     | ファイルをアイコンで表示する 1 行のファイル欄。確認してダウンロード、PDF・画像のプレビュー、削除モード |
 
 すべて同じ props の形（`label` / `value` / `onValueChange` / `error` / `description` / `required` / `disabled`）です。
 
@@ -62,6 +63,7 @@ flowchart TB
         Radio["FloatingRadioGroup"] --> Group
         Checkbox["FloatingCheckboxGroup"] --> Group
         File["FloatingFileGroup"] --> Group
+        FileIcons["FloatingFileIcons"] --> Field
     end
     subgraph ui["src/components/ui（shadcn/ui が生成）"]
         UI["Input / Textarea / Select / Popover / Command<br/>RadioGroup / Checkbox"]
@@ -100,6 +102,11 @@ S3 や API など、送信先がどこでもそのまま使えます。
 - ドラッグ＆ドロップではブラウザの `accept` チェックが効かないため、形式・サイズ・個数を部品の中でもチェックします
 - 追加できなかった理由は `aria-live` で読み上げます
 - ダウンロード・削除のボタンは「申込書.pdf を削除」のように、どのファイルの操作かが分かる名前にしています
+
+ファイル欄は 2 種類あります。
+
+- **FloatingFileGroup**: ファイル名とサイズを一覧で表示します。ドラッグ＆ドロップで複数まとめて追加できます
+- **FloatingFileIcons**: ほかの入力欄と **同じ高さの 1 行** に収まります。ファイルの種類はアイコンで表し、名前はツールチップで表示します。フォームの中で、ほかの項目と同じ列に並べられます
 
 ### 5. ラッパーを薄く書ける設計
 
