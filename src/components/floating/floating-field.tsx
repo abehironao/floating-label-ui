@@ -140,16 +140,28 @@ export const FieldMessage = ({
   id,
   error,
   description,
+  live,
 }: {
   id: string;
   error?: string;
   description?: string;
+  /** Read the message aloud when it changes */
+  live?: boolean;
 }) => {
   const message = error ?? description;
-  if (!message) return null;
+
+  // A live region must stay in the page, so that changes are read.
+  if (!message && !live) return null;
 
   return (
-    <p id={id} className={cn('px-3 text-xs', error ? 'text-destructive' : 'text-muted-foreground')}>
+    <p
+      id={id}
+      aria-live={live ? 'polite' : undefined}
+      className={cn(
+        'px-3 text-xs whitespace-pre-line empty:hidden',
+        error ? 'text-destructive' : 'text-muted-foreground',
+      )}
+    >
       {message}
     </p>
   );
