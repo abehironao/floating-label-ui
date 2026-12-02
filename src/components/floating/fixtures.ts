@@ -23,3 +23,15 @@ export const staffOptions: FloatingOption[] = [
   { label: '小林 陽菜', value: 'kobayashi' },
   { label: '加藤 蓮', value: 'kato' },
 ];
+
+export const interestOptions: FloatingOption[] = [
+  { label: 'フロントエンド', value: 'frontend' },
+  { label: 'バックエンド', value: 'backend' },
+  { label: 'インフラ', value: 'infra' },
+  { label: 'デザイン', value: 'design' },
+];
+
+export const attendanceOptions: FloatingOption[] = [
+  { label: '会場', value: 'venue' },
+  { label: 'オンライン', value: 'online' },
+];
