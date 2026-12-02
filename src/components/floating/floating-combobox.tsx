@@ -1,5 +1,5 @@
 import { CheckIcon, ChevronsUpDownIcon } from 'lucide-react';
-import { useState } from 'react';
+import { useRef, useState, type Ref } from 'react';
 import {
   Command,
   CommandEmpty,
@@ -16,6 +16,7 @@ import {
   useFloatingFieldIds,
   type FloatingCommonProps,
 } from './floating-field';
+import { isLeaving } from './focus';
 import type { FloatingOption } from './types';
 
 export type FloatingComboboxProps = FloatingCommonProps & {
@@ -26,6 +27,9 @@ export type FloatingComboboxProps = FloatingCommonProps & {
   onValueChange?: (value: string | undefined) => void;
   searchPlaceholder?: string;
   emptyText?: string;
+  /** Called when focus leaves the field (not when the list opens) */
+  onBlur?: () => void;
+  ref?: Ref<HTMLButtonElement>;
 };
 
 /** Select box with search and a floating label. Use it when there are many options. */
@@ -42,15 +46,22 @@ export const FloatingCombobox = ({
   onValueChange,
   searchPlaceholder = '検索',
   emptyText = '見つかりません',
+  onBlur,
+  ref,
 }: FloatingComboboxProps) => {
   const [open, setOpen] = useState(false);
+  const openRef = useRef(false);
+  const changeOpen = (next: boolean) => {
+    openRef.current = next;
+    setOpen(next);
+  };
   const ids = useFloatingFieldIds({ id, error, description });
   const selected = options.find((option) => option.value === value);
   const listId = `${ids.controlId}-list`;
 
   const select = (optionValue: string) => {
     onValueChange?.(optionValue === value ? undefined : optionValue);
-    setOpen(false);
+    changeOpen(false);
   };
 
   return (
@@ -66,10 +77,15 @@ export const FloatingCombobox = ({
       disabled={disabled}
       className={className}
     >
-      <Popover open={open} onOpenChange={setOpen}>
+      <Popover open={open} onOpenChange={changeOpen}>
         <PopoverTrigger asChild>
           <button
             {...ids.controlProps}
+            ref={ref}
+            // Focus moves to the search box while the list is open. That is not "leaving" the field.
+            onBlur={(event) => {
+              if (!openRef.current && isLeaving(event)) onBlur?.();
+            }}
             type="button"
             role="combobox"
             aria-labelledby={ids.labelId}

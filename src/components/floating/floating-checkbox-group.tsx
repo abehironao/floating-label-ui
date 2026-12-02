@@ -1,3 +1,4 @@
+import { useRef, type Ref } from 'react';
 import { Checkbox } from '@/components/ui/checkbox';
 import { useFloatingFieldIds, type FloatingCommonProps } from './floating-field';
 import {
@@ -6,6 +7,7 @@ import {
   OptionLabel,
   type GroupOrientation,
 } from './floating-group-field';
+import { isLeaving, useFocusHandle, type FloatingFocusHandle } from './focus';
 import type { FloatingOption } from './types';
 
 export type FloatingCheckboxGroupProps = FloatingCommonProps & {
@@ -18,6 +20,10 @@ export type FloatingCheckboxGroupProps = FloatingCommonProps & {
   /** Called with the selected values, in the same order as `options` */
   onValueChange?: (value: string[]) => void;
   orientation?: GroupOrientation;
+  /** Called when focus leaves the group */
+  onBlur?: () => void;
+  /** `focus()` moves to the first option */
+  ref?: Ref<FloatingFocusHandle>;
 };
 
 /** Checkboxes with a label on the border. Use it to select several options. */
@@ -34,8 +40,12 @@ export const FloatingCheckboxGroup = ({
   value = [],
   onValueChange,
   orientation = 'horizontal',
+  onBlur,
+  ref,
 }: FloatingCheckboxGroupProps) => {
   const ids = useFloatingFieldIds({ id, error, description });
+  const groupRef = useRef<HTMLDivElement>(null);
+  useFocusHandle(ref, groupRef, ['[role="checkbox"]:not(:disabled)']);
 
   const toggle = (optionValue: string, checked: boolean) => {
     const next = options
@@ -54,7 +64,13 @@ export const FloatingCheckboxGroup = ({
       disabled={disabled}
       className={className}
     >
-      <div className={groupOptionsClassName(orientation)}>
+      <div
+        ref={groupRef}
+        onBlur={(event) => {
+          if (isLeaving(event)) onBlur?.();
+        }}
+        className={groupOptionsClassName(orientation)}
+      >
         {options.map((option) => {
           const optionId = `${ids.controlId}-${option.value}`;
           return (

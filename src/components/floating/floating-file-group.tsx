@@ -10,7 +10,7 @@ import {
   XIcon,
   type LucideIcon,
 } from 'lucide-react';
-import { useRef, useState, type ReactNode } from 'react';
+import { useRef, useState, type ReactNode, type Ref } from 'react';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -33,6 +33,7 @@ import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/comp
 import { cn } from '@/lib/utils';
 import { FloatingField, useFloatingFieldIds, type FloatingCommonProps } from './floating-field';
 import { validateFiles } from './file-utils';
+import { isLeaving, useFocusHandle, type FloatingFocusHandle } from './focus';
 
 export type FloatingFileItem = {
   id: string;
@@ -64,6 +65,10 @@ export type FloatingFileGroupProps = FloatingCommonProps & {
   maxFiles?: number;
   /** Only view and download. No upload and no delete. */
   readOnly?: boolean;
+  /** Called when focus leaves the field (not when a dialog opens) */
+  onBlur?: () => void;
+  /** `focus()` moves to the first button that can be used */
+  ref?: Ref<FloatingFocusHandle>;
 };
 
 type FileKind = { icon: LucideIcon; className: string };
@@ -107,13 +112,19 @@ export const FloatingFileGroup = ({
   maxSize,
   maxFiles,
   readOnly,
+  onBlur,
+  ref,
 }: FloatingFileGroupProps) => {
   const ids = useFloatingFieldIds({ id, error, description });
   const inputRef = useRef<HTMLInputElement>(null);
+  const groupRef = useRef<HTMLDivElement>(null);
+  useFocusHandle(ref, groupRef, ['button:not(:disabled)']);
   const [deleteMode, setDeleteMode] = useState(false);
   const [confirm, setConfirm] = useState<Confirm>();
   const [preview, setPreview] = useState<Preview>();
   const [rejection, setRejection] = useState<string>();
+  // True while a dialog is open. See isLeaving.
+  const dialogOpenRef = useRef(false);
 
   const full = maxFiles !== undefined && files.length >= maxFiles;
   const canDelete = (file: FloatingFileItem) => file.deletable !== false;
@@ -121,6 +132,7 @@ export const FloatingFileGroup = ({
   const inDeleteMode = deleteMode && files.some(canDelete);
 
   const openFile = async (file: FloatingFileItem) => {
+    dialogOpenRef.current = true;
     if (inDeleteMode) {
       setConfirm({ type: 'delete', file });
       return;
@@ -164,6 +176,11 @@ export const FloatingFileGroup = ({
         className={className}
       >
         <div
+          ref={groupRef}
+          // Focus moves into the dialogs while they are open. That is not "leaving" the field.
+          onBlur={(event) => {
+            if (!dialogOpenRef.current && isLeaving(event)) onBlur?.();
+          }}
           role="group"
           aria-labelledby={ids.labelId}
           aria-describedby={message || description ? ids.messageId : undefined}
@@ -253,7 +270,14 @@ export const FloatingFileGroup = ({
         </div>
       </FloatingField>
 
-      <AlertDialog open={Boolean(confirm)} onOpenChange={(open) => !open && setConfirm(undefined)}>
+      <AlertDialog
+        open={Boolean(confirm)}
+        onOpenChange={(open) => {
+          if (open) return;
+          dialogOpenRef.current = false;
+          setConfirm(undefined);
+        }}
+      >
         <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle>
@@ -281,7 +305,14 @@ export const FloatingFileGroup = ({
         </AlertDialogContent>
       </AlertDialog>
 
-      <Dialog open={Boolean(preview)} onOpenChange={(open) => !open && setPreview(undefined)}>
+      <Dialog
+        open={Boolean(preview)}
+        onOpenChange={(open) => {
+          if (open) return;
+          dialogOpenRef.current = false;
+          setPreview(undefined);
+        }}
+      >
         <DialogContent className="sm:max-w-3xl" aria-describedby={undefined}>
           <DialogHeader>
             <DialogTitle className="truncate pr-6">{preview?.file.name}</DialogTitle>
