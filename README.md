@@ -7,7 +7,7 @@ shadcn/ui（Radix UI ＋ Tailwind CSS）の上に作り、Storybook で動きと
 
 **▶ Storybook: https://abehironao.github.io/floating-label-ui/**
 
-<img src="docs/images/overview.png" alt="フローティングラベルの入力コンポーネント" width="432">
+<img src="docs/images/overview.png" alt="フローティングラベルの入力コンポーネント" width="480">
 
 ラベルは、空のときは入力欄の中にあり、フォーカスしたときや値があるときは枠の上に移動します。
 ラベルが常に見えるので、プレースホルダーだけの入力欄と違い「何の項目か」が分からなくなりません。
