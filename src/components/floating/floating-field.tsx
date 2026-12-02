@@ -87,8 +87,6 @@ export const FloatingField = ({
   className,
   children,
 }: FloatingFieldProps) => {
-  const message = error ?? description;
-
   return (
     <div data-slot="floating-field" className={cn('grid w-full gap-1', className)}>
       <div
@@ -114,11 +112,7 @@ export const FloatingField = ({
           )}
         >
           {label}
-          {required && (
-            <span aria-hidden className="ml-0.5 text-destructive">
-              *
-            </span>
-          )}
+          {required && <RequiredMark />}
         </label>
         {suffix && (
           <span
@@ -129,14 +123,34 @@ export const FloatingField = ({
           </span>
         )}
       </div>
-      {message && (
-        <p
-          id={ids.messageId}
-          className={cn('px-3 text-xs', error ? 'text-destructive' : 'text-muted-foreground')}
-        >
-          {message}
-        </p>
-      )}
+      <FieldMessage id={ids.messageId} error={error} description={description} />
     </div>
+  );
+};
+
+/** `*` after the label. Hidden from screen readers, so the name stays "氏名", not "氏名*". */
+export const RequiredMark = () => (
+  <span aria-hidden className="ml-0.5 text-destructive">
+    *
+  </span>
+);
+
+/** Error message or help text under a field */
+export const FieldMessage = ({
+  id,
+  error,
+  description,
+}: {
+  id: string;
+  error?: string;
+  description?: string;
+}) => {
+  const message = error ?? description;
+  if (!message) return null;
+
+  return (
+    <p id={id} className={cn('px-3 text-xs', error ? 'text-destructive' : 'text-muted-foreground')}>
+      {message}
+    </p>
   );
 };
