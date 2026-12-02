@@ -46,6 +46,18 @@ export const Disabled: Story = {
   args: { value: 'tokyo', disabled: true },
 };
 
+/** Options that cannot be selected (e.g. out of stock) are grayed out. */
+export const WithDisabledOption: Story = {
+  args: {
+    label: 'サイズ',
+    options: [
+      { label: 'S', value: 's' },
+      { label: 'M（在庫切れ）', value: 'm', disabled: true },
+      { label: 'L', value: 'l' },
+    ],
+  },
+};
+
 /** Open the list with a click and select an option. */
 export const SelectWithMouse: Story = {
   name: '🧪 テスト: マウスで選ぶ',

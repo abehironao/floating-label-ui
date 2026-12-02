@@ -8,7 +8,7 @@ export const prefectureOptions: FloatingOption[] = [
   { label: '愛知県', value: 'aichi' },
   { label: '大阪府', value: 'osaka' },
   { label: '福岡県', value: 'fukuoka' },
-  { label: '沖縄県', value: 'okinawa', disabled: true },
+  { label: '沖縄県', value: 'okinawa' },
 ];
 
 export const staffOptions: FloatingOption[] = [

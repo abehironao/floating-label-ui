@@ -42,6 +42,17 @@ export const Disabled: Story = {
   args: { value: 'tanaka', disabled: true },
 };
 
+/** Options that cannot be selected (e.g. on leave) are grayed out. */
+export const WithDisabledOption: Story = {
+  args: {
+    options: staffOptions.map((option) =>
+      option.value === 'suzuki'
+        ? { ...option, label: '鈴木 一郎（休職中）', disabled: true }
+        : option,
+    ),
+  },
+};
+
 /** Type part of the name to narrow the list, then select it. */
 export const SearchAndSelect: Story = {
   name: '🧪 テスト: 検索して選ぶ',
