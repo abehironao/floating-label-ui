@@ -21,6 +21,12 @@ type FloatingFieldProps = Omit<FloatingCommonProps, 'className'> & {
   suffix?: string;
   /** For textarea: the label starts at the top instead of the middle. */
   multiline?: boolean;
+  /**
+   * Move the label up while the control has focus. Default: true.
+   * Use false for button-type controls (Select, Combobox). They get focus back
+   * when the popup closes, so the label would go down and up again after clearing.
+   */
+  floatOnFocus?: boolean;
   className?: string;
   children: ReactNode;
 };
@@ -77,6 +83,7 @@ export const FloatingField = ({
   required,
   disabled,
   multiline,
+  floatOnFocus = true,
   className,
   children,
 }: FloatingFieldProps) => {
@@ -99,7 +106,8 @@ export const FloatingField = ({
             'pointer-events-none absolute left-2 max-w-[calc(100%-2.5rem)] truncate bg-background px-1 text-sm text-muted-foreground transition-all duration-150',
             multiline ? 'top-3.5' : 'top-1/2 -translate-y-1/2',
             // Move up to the border
-            'group-focus-within:top-0 group-focus-within:-translate-y-1/2 group-focus-within:text-xs group-focus-within:text-foreground',
+            floatOnFocus &&
+              'group-focus-within:top-0 group-focus-within:-translate-y-1/2 group-focus-within:text-xs group-focus-within:text-foreground',
             'group-data-[floated=true]:top-0 group-data-[floated=true]:-translate-y-1/2 group-data-[floated=true]:text-xs',
             'group-data-[invalid=true]:text-destructive',
             'group-data-[disabled=true]:opacity-50',

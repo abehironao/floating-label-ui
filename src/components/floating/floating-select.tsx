@@ -38,6 +38,7 @@ export const FloatingSelect = ({
       ids={ids}
       label={label}
       floated={Boolean(value)}
+      floatOnFocus={false}
       error={error}
       description={description}
       required={required}

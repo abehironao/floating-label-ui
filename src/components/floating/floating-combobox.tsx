@@ -57,8 +57,9 @@ export const FloatingCombobox = ({
     <FloatingField
       ids={ids}
       label={label}
-      // The popup is rendered outside this field (portal), so focus-within does not work while it is open.
+      // The popup is rendered outside this field (portal), so we use `open` instead of focus.
       floated={Boolean(selected) || open}
+      floatOnFocus={false}
       error={error}
       description={description}
       required={required}
