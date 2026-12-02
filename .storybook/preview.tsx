@@ -7,6 +7,11 @@ const preview: Preview = {
     controls: { expanded: true },
     // Fail the test when an accessibility problem is found
     a11y: { test: 'error' },
+    options: {
+      storySort: {
+        order: ['はじめに', 'Floating', ['Overview', '*']],
+      },
+    },
   },
   decorators: [
     (Story) => (
