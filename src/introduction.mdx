@@ -12,6 +12,21 @@ shadcn/ui（Radix UI ＋ Tailwind CSS）の上に作っています。
 
 ソースコード: [github.com/abehironao/floating-label-ui](https://github.com/abehironao/floating-label-ui)
 
+## インストール
+
+shadcn/ui を使っているプロジェクトなら、shadcn CLI で追加できます。
+共通のファイル、必要な shadcn/ui の部品、npm パッケージも一緒に入ります。
+
+```bash
+npx shadcn@latest add abehironao/floating-label-ui/floating-combobox
+```
+
+名前の付け方:
+
+- **単体** — サイドバーの Floating の名前を kebab-case にしたもの（FloatingCombobox → `floating-combobox`）
+- **Form 用** — 先頭に `form-` を付けたもの（`form-floating-combobox`）
+- **Filter 用** — 先頭に `filter-` を付けたもの（`filter-floating-select`）。Textarea と FileGroup はありません
+
 ## おすすめの見る順番
 
 - **① [Overview](?path=/story/floating-overview--all-components)** — 全部のコンポーネントを並べた画面です。実際に入力して、ラベルの動きを試してください

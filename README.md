@@ -12,6 +12,25 @@ shadcn/ui（Radix UI ＋ Tailwind CSS）の上に作り、Storybook で動きと
 ラベルは、空のときは入力欄の中にあり、フォーカスしたときや値があるときは枠の上に移動します。
 ラベルが常に見えるので、プレースホルダーだけの入力欄と違い「何の項目か」が分からなくなりません。
 
+## インストール（shadcn registry）
+
+shadcn/ui を使っているプロジェクトなら、shadcn CLI でコードを追加できます。
+共通のファイル、必要な shadcn/ui の部品（`popover` など）、npm パッケージも一緒に入ります。
+
+```bash
+npx shadcn@latest add abehironao/floating-label-ui/floating-combobox
+```
+
+| グループ                    | 名前                                                                                                                                              |
+| --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 単体                        | `floating-input` `floating-textarea` `floating-select` `floating-combobox` `floating-radio-group` `floating-checkbox-group` `floating-file-group` |
+| Form（react-hook-form）     | `form-floating-*`（単体の 7 つすべて）                                                                                                            |
+| Filter（TanStack Table v9） | `filter-floating-*`（`input` `select` `combobox` `radio-group` `checkbox-group`）                                                                 |
+
+コードは `components/floating/`、`components/form/`、`components/filter/` に入ります。
+npm パッケージではないので、自分のプロジェクトに合わせて自由に直せます。
+一覧は [registry.json](registry.json) にあります。
+
 ## コンポーネント
 
 | コンポーネント          | 内容                                                                                                   |
@@ -186,14 +205,15 @@ pnpm storybook                         # http://localhost:6006
 
 ### コマンド
 
-| コマンド               | 内容                                     |
-| ---------------------- | ---------------------------------------- |
-| `pnpm storybook`       | Storybook を起動                         |
-| `pnpm test`            | すべてのストーリーをブラウザでテスト     |
-| `pnpm build-storybook` | Storybook をビルド（`storybook-static`） |
-| `pnpm lint`            | ESLint                                   |
-| `pnpm format`          | Prettier で整形                          |
-| `pnpm typecheck`       | 型チェック                               |
+| コマンド               | 内容                                            |
+| ---------------------- | ----------------------------------------------- |
+| `pnpm storybook`       | Storybook を起動                                |
+| `pnpm test`            | すべてのストーリーをブラウザでテスト            |
+| `pnpm build-storybook` | Storybook をビルド（`storybook-static`）        |
+| `pnpm lint`            | ESLint                                          |
+| `pnpm format`          | Prettier で整形                                 |
+| `pnpm typecheck`       | 型チェック                                      |
+| `pnpm registry:build`  | registry の JSON を作る（`storybook-static/r`） |
 
 ## ディレクトリ構成
 
@@ -210,6 +230,7 @@ src/
 ├── lib/utils.ts
 └── styles/globals.css      # Tailwind CSS とテーマ
 .storybook/                 # Storybook とテストの設定
+registry.json               # shadcn registry（インストールできる部品の一覧）
 ```
 
 > `src/components/ui` は shadcn/ui の CLI で生成したコードです。
