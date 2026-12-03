@@ -1,0 +1,412 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry.json",
+  "name": "floating-label-ui",
+  "homepage": "https://abehironao.github.io/floating-label-ui/",
+  "items": [
+    {
+      "name": "floating-field",
+      "type": "registry:component",
+      "title": "Floating Field",
+      "description": "Shared parts of the floating label components: the frame, label, message and focus helpers.",
+      "registryDependencies": ["utils"],
+      "files": [
+        {
+          "path": "src/components/floating/floating-field.tsx",
+          "type": "registry:component",
+          "target": "components/floating/floating-field.tsx"
+        },
+        {
+          "path": "src/components/floating/floating-group-field.tsx",
+          "type": "registry:component",
+          "target": "components/floating/floating-group-field.tsx"
+        },
+        {
+          "path": "src/components/floating/focus.ts",
+          "type": "registry:component",
+          "target": "components/floating/focus.ts"
+        },
+        {
+          "path": "src/components/floating/types.ts",
+          "type": "registry:component",
+          "target": "components/floating/types.ts"
+        }
+      ]
+    },
+    {
+      "name": "floating-input",
+      "type": "registry:component",
+      "title": "Floating Input",
+      "description": "Text input with a floating label and an optional suffix.",
+      "registryDependencies": ["abehironao/floating-label-ui/floating-field", "input"],
+      "files": [
+        {
+          "path": "src/components/floating/floating-input.tsx",
+          "type": "registry:component",
+          "target": "components/floating/floating-input.tsx"
+        }
+      ]
+    },
+    {
+      "name": "floating-textarea",
+      "type": "registry:component",
+      "title": "Floating Textarea",
+      "description": "Multi-line text input with a floating label. It grows with the text.",
+      "registryDependencies": ["abehironao/floating-label-ui/floating-field", "textarea"],
+      "files": [
+        {
+          "path": "src/components/floating/floating-textarea.tsx",
+          "type": "registry:component",
+          "target": "components/floating/floating-textarea.tsx"
+        }
+      ]
+    },
+    {
+      "name": "floating-select",
+      "type": "registry:component",
+      "title": "Floating Select",
+      "description": "Select box with a floating label, for a few options.",
+      "registryDependencies": ["abehironao/floating-label-ui/floating-field", "select"],
+      "files": [
+        {
+          "path": "src/components/floating/floating-select.tsx",
+          "type": "registry:component",
+          "target": "components/floating/floating-select.tsx"
+        }
+      ]
+    },
+    {
+      "name": "floating-combobox",
+      "type": "registry:component",
+      "title": "Floating Combobox",
+      "description": "Select box with search and a floating label, for many options.",
+      "registryDependencies": ["abehironao/floating-label-ui/floating-field", "popover", "command"],
+      "files": [
+        {
+          "path": "src/components/floating/floating-combobox.tsx",
+          "type": "registry:component",
+          "target": "components/floating/floating-combobox.tsx"
+        }
+      ],
+      "dependencies": ["lucide-react"]
+    },
+    {
+      "name": "floating-radio-group",
+      "type": "registry:component",
+      "title": "Floating Radio Group",
+      "description": "Radio buttons with a floating label. Choose one.",
+      "registryDependencies": ["abehironao/floating-label-ui/floating-field", "radio-group"],
+      "files": [
+        {
+          "path": "src/components/floating/floating-radio-group.tsx",
+          "type": "registry:component",
+          "target": "components/floating/floating-radio-group.tsx"
+        }
+      ]
+    },
+    {
+      "name": "floating-checkbox-group",
+      "type": "registry:component",
+      "title": "Floating Checkbox Group",
+      "description": "Checkboxes with a floating label. Choose many.",
+      "registryDependencies": ["abehironao/floating-label-ui/floating-field", "checkbox"],
+      "files": [
+        {
+          "path": "src/components/floating/floating-checkbox-group.tsx",
+          "type": "registry:component",
+          "target": "components/floating/floating-checkbox-group.tsx"
+        }
+      ]
+    },
+    {
+      "name": "floating-file-group",
+      "type": "registry:component",
+      "title": "Floating File Group",
+      "description": "One-line file field with icons: preview, download and delete.",
+      "registryDependencies": [
+        "abehironao/floating-label-ui/floating-field",
+        "button",
+        "dialog",
+        "alert-dialog",
+        "tooltip"
+      ],
+      "files": [
+        {
+          "path": "src/components/floating/floating-file-group.tsx",
+          "type": "registry:component",
+          "target": "components/floating/floating-file-group.tsx"
+        },
+        {
+          "path": "src/components/floating/file-utils.ts",
+          "type": "registry:component",
+          "target": "components/floating/file-utils.ts"
+        }
+      ],
+      "dependencies": ["lucide-react"]
+    },
+    {
+      "name": "form-floating-input",
+      "type": "registry:component",
+      "title": "Form Floating Input",
+      "description": "FloatingInput connected to react-hook-form.",
+      "dependencies": ["react-hook-form"],
+      "registryDependencies": ["abehironao/floating-label-ui/floating-input"],
+      "files": [
+        {
+          "path": "src/components/form/form-floating-input.tsx",
+          "type": "registry:component",
+          "target": "components/form/form-floating-input.tsx"
+        },
+        {
+          "path": "src/components/form/types.ts",
+          "type": "registry:component",
+          "target": "components/form/types.ts"
+        }
+      ]
+    },
+    {
+      "name": "form-floating-textarea",
+      "type": "registry:component",
+      "title": "Form Floating Textarea",
+      "description": "FloatingTextarea connected to react-hook-form.",
+      "dependencies": ["react-hook-form"],
+      "registryDependencies": ["abehironao/floating-label-ui/floating-textarea"],
+      "files": [
+        {
+          "path": "src/components/form/form-floating-textarea.tsx",
+          "type": "registry:component",
+          "target": "components/form/form-floating-textarea.tsx"
+        },
+        {
+          "path": "src/components/form/types.ts",
+          "type": "registry:component",
+          "target": "components/form/types.ts"
+        }
+      ]
+    },
+    {
+      "name": "form-floating-select",
+      "type": "registry:component",
+      "title": "Form Floating Select",
+      "description": "FloatingSelect connected to react-hook-form.",
+      "dependencies": ["react-hook-form"],
+      "registryDependencies": ["abehironao/floating-label-ui/floating-select"],
+      "files": [
+        {
+          "path": "src/components/form/form-floating-select.tsx",
+          "type": "registry:component",
+          "target": "components/form/form-floating-select.tsx"
+        },
+        {
+          "path": "src/components/form/types.ts",
+          "type": "registry:component",
+          "target": "components/form/types.ts"
+        }
+      ]
+    },
+    {
+      "name": "form-floating-combobox",
+      "type": "registry:component",
+      "title": "Form Floating Combobox",
+      "description": "FloatingCombobox connected to react-hook-form.",
+      "dependencies": ["react-hook-form"],
+      "registryDependencies": ["abehironao/floating-label-ui/floating-combobox"],
+      "files": [
+        {
+          "path": "src/components/form/form-floating-combobox.tsx",
+          "type": "registry:component",
+          "target": "components/form/form-floating-combobox.tsx"
+        },
+        {
+          "path": "src/components/form/types.ts",
+          "type": "registry:component",
+          "target": "components/form/types.ts"
+        }
+      ]
+    },
+    {
+      "name": "form-floating-radio-group",
+      "type": "registry:component",
+      "title": "Form Floating Radio Group",
+      "description": "FloatingRadioGroup connected to react-hook-form.",
+      "dependencies": ["react-hook-form"],
+      "registryDependencies": ["abehironao/floating-label-ui/floating-radio-group"],
+      "files": [
+        {
+          "path": "src/components/form/form-floating-radio-group.tsx",
+          "type": "registry:component",
+          "target": "components/form/form-floating-radio-group.tsx"
+        },
+        {
+          "path": "src/components/form/types.ts",
+          "type": "registry:component",
+          "target": "components/form/types.ts"
+        }
+      ]
+    },
+    {
+      "name": "form-floating-checkbox-group",
+      "type": "registry:component",
+      "title": "Form Floating Checkbox Group",
+      "description": "FloatingCheckboxGroup connected to react-hook-form.",
+      "dependencies": ["react-hook-form"],
+      "registryDependencies": ["abehironao/floating-label-ui/floating-checkbox-group"],
+      "files": [
+        {
+          "path": "src/components/form/form-floating-checkbox-group.tsx",
+          "type": "registry:component",
+          "target": "components/form/form-floating-checkbox-group.tsx"
+        },
+        {
+          "path": "src/components/form/types.ts",
+          "type": "registry:component",
+          "target": "components/form/types.ts"
+        }
+      ]
+    },
+    {
+      "name": "form-floating-file-group",
+      "type": "registry:component",
+      "title": "Form Floating File Group",
+      "description": "FloatingFileGroup connected to react-hook-form.",
+      "dependencies": ["react-hook-form"],
+      "registryDependencies": ["abehironao/floating-label-ui/floating-file-group"],
+      "files": [
+        {
+          "path": "src/components/form/form-floating-file-group.tsx",
+          "type": "registry:component",
+          "target": "components/form/form-floating-file-group.tsx"
+        },
+        {
+          "path": "src/components/form/types.ts",
+          "type": "registry:component",
+          "target": "components/form/types.ts"
+        }
+      ]
+    },
+    {
+      "name": "filter-floating-input",
+      "type": "registry:component",
+      "title": "Filter Floating Input",
+      "description": "FloatingInput as a column filter of TanStack Table v9.",
+      "dependencies": ["@tanstack/react-table@^9"],
+      "registryDependencies": ["abehironao/floating-label-ui/floating-input"],
+      "files": [
+        {
+          "path": "src/components/filter/filter-floating-input.tsx",
+          "type": "registry:component",
+          "target": "components/filter/filter-floating-input.tsx"
+        },
+        {
+          "path": "src/components/filter/column-filter.tsx",
+          "type": "registry:component",
+          "target": "components/filter/column-filter.tsx"
+        },
+        {
+          "path": "src/components/filter/filter-fns.ts",
+          "type": "registry:component",
+          "target": "components/filter/filter-fns.ts"
+        }
+      ]
+    },
+    {
+      "name": "filter-floating-select",
+      "type": "registry:component",
+      "title": "Filter Floating Select",
+      "description": "FloatingSelect as a column filter of TanStack Table v9.",
+      "dependencies": ["@tanstack/react-table@^9"],
+      "registryDependencies": ["abehironao/floating-label-ui/floating-select"],
+      "files": [
+        {
+          "path": "src/components/filter/filter-floating-select.tsx",
+          "type": "registry:component",
+          "target": "components/filter/filter-floating-select.tsx"
+        },
+        {
+          "path": "src/components/filter/column-filter.tsx",
+          "type": "registry:component",
+          "target": "components/filter/column-filter.tsx"
+        },
+        {
+          "path": "src/components/filter/filter-fns.ts",
+          "type": "registry:component",
+          "target": "components/filter/filter-fns.ts"
+        }
+      ]
+    },
+    {
+      "name": "filter-floating-combobox",
+      "type": "registry:component",
+      "title": "Filter Floating Combobox",
+      "description": "FloatingCombobox as a column filter of TanStack Table v9.",
+      "dependencies": ["@tanstack/react-table@^9"],
+      "registryDependencies": ["abehironao/floating-label-ui/floating-combobox"],
+      "files": [
+        {
+          "path": "src/components/filter/filter-floating-combobox.tsx",
+          "type": "registry:component",
+          "target": "components/filter/filter-floating-combobox.tsx"
+        },
+        {
+          "path": "src/components/filter/column-filter.tsx",
+          "type": "registry:component",
+          "target": "components/filter/column-filter.tsx"
+        },
+        {
+          "path": "src/components/filter/filter-fns.ts",
+          "type": "registry:component",
+          "target": "components/filter/filter-fns.ts"
+        }
+      ]
+    },
+    {
+      "name": "filter-floating-radio-group",
+      "type": "registry:component",
+      "title": "Filter Floating Radio Group",
+      "description": "FloatingRadioGroup as a column filter of TanStack Table v9.",
+      "dependencies": ["@tanstack/react-table@^9"],
+      "registryDependencies": ["abehironao/floating-label-ui/floating-radio-group"],
+      "files": [
+        {
+          "path": "src/components/filter/filter-floating-radio-group.tsx",
+          "type": "registry:component",
+          "target": "components/filter/filter-floating-radio-group.tsx"
+        },
+        {
+          "path": "src/components/filter/column-filter.tsx",
+          "type": "registry:component",
+          "target": "components/filter/column-filter.tsx"
+        },
+        {
+          "path": "src/components/filter/filter-fns.ts",
+          "type": "registry:component",
+          "target": "components/filter/filter-fns.ts"
+        }
+      ]
+    },
+    {
+      "name": "filter-floating-checkbox-group",
+      "type": "registry:component",
+      "title": "Filter Floating Checkbox Group",
+      "description": "FloatingCheckboxGroup as a column filter of TanStack Table v9.",
+      "dependencies": ["@tanstack/react-table@^9"],
+      "registryDependencies": ["abehironao/floating-label-ui/floating-checkbox-group"],
+      "files": [
+        {
+          "path": "src/components/filter/filter-floating-checkbox-group.tsx",
+          "type": "registry:component",
+          "target": "components/filter/filter-floating-checkbox-group.tsx"
+        },
+        {
+          "path": "src/components/filter/column-filter.tsx",
+          "type": "registry:component",
+          "target": "components/filter/column-filter.tsx"
+        },
+        {
+          "path": "src/components/filter/filter-fns.ts",
+          "type": "registry:component",
+          "target": "components/filter/filter-fns.ts"
+        }
+      ]
+    }
+  ]
+}
