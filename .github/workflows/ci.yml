@@ -50,6 +50,24 @@ jobs:
         with:
           path: storybook-static
 
+  # Installs every registry item into a new shadcn/ui app, then type checks and builds it
+  registry:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: pnpm/action-setup@v6
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+
+      - name: Install the registry items into a new app
+        run: pnpm registry:check
+
   deploy:
     if: github.ref == 'refs/heads/main' && github.event_name == 'push'
     needs: test

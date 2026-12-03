@@ -205,15 +205,16 @@ pnpm storybook                         # http://localhost:6006
 
 ### コマンド
 
-| コマンド               | 内容                                            |
-| ---------------------- | ----------------------------------------------- |
-| `pnpm storybook`       | Storybook を起動                                |
-| `pnpm test`            | すべてのストーリーをブラウザでテスト            |
-| `pnpm build-storybook` | Storybook をビルド（`storybook-static`）        |
-| `pnpm lint`            | ESLint                                          |
-| `pnpm format`          | Prettier で整形                                 |
-| `pnpm typecheck`       | 型チェック                                      |
-| `pnpm registry:build`  | registry の JSON を作る（`storybook-static/r`） |
+| コマンド               | 内容                                                             |
+| ---------------------- | ---------------------------------------------------------------- |
+| `pnpm storybook`       | Storybook を起動                                                 |
+| `pnpm test`            | すべてのストーリーをブラウザでテスト                             |
+| `pnpm build-storybook` | Storybook をビルド（`storybook-static`）                         |
+| `pnpm lint`            | ESLint                                                           |
+| `pnpm format`          | Prettier で整形                                                  |
+| `pnpm typecheck`       | 型チェック                                                       |
+| `pnpm registry:build`  | registry の JSON を作る（`storybook-static/r`）                  |
+| `pnpm registry:check`  | 新しいアプリに registry の全部品を入れ、型チェックとビルドを確認 |
 
 ## ディレクトリ構成
 

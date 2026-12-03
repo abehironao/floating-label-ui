@@ -12,7 +12,8 @@
     "format:check": "prettier --check .",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "registry:build": "shadcn build --output storybook-static/r"
+    "registry:build": "shadcn build --output storybook-static/r",
+    "registry:check": "bash scripts/check-registry.sh"
   },
   "dependencies": {
     "@fontsource-variable/geist": "^5.3.0",
